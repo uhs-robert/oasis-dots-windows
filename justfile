@@ -4,7 +4,7 @@ set ignore-comments := true
 
 # List the recipes.
 default:
-  just --list
+  @just --list
 
 # Full install, picker included.
 install *args:
