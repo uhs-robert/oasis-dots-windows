@@ -2,6 +2,10 @@ set shell := ["pwsh", "-NoProfile", "-Command"]
 # Without this, comments inside recipes are echoed (and run) like commands.
 set ignore-comments := true
 
+# List the recipes.
+default:
+  just --list
+
 # Full install, picker included.
 install *args:
   ./install.ps1 {{args}}
@@ -28,8 +32,11 @@ pick:
 link:
   ./install.ps1 -unattended -only links,environment
 
+# Remove the links and environment variables and restore the backups.
+[confirm]
 uninstall:
   ./uninstall.ps1
 
+# Run PSScriptAnalyzer over the repo's PowerShell files.
 lint:
   if (Get-Module -ListAvailable PSScriptAnalyzer) { Get-ChildItem -Recurse -Include *.ps1,*.psm1,*.psd1 | Where-Object { $_.FullName -notmatch '[\\/](repos|\.git)[\\/]' } | ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Settings ./PSScriptAnalyzerSettings.psd1 } } else { Write-Warning 'PSScriptAnalyzer is not installed: Install-Module PSScriptAnalyzer -Scope CurrentUser' }
